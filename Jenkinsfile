@@ -13,14 +13,32 @@ pipeline {
                 bat 'mvnw.cmd clean test'
             }
         }
+
+        // NOUVELLE ÉTAPE : Analyse SonarQube
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    // On utilise le wrapper Maven pour lancer l'analyse
+                    bat 'mvnw.cmd sonar:sonar'
+                }
+            }
+        }
+
+        // NOUVELLE ÉTAPE : Quality Gate (Vérification du seuil de qualité)
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 1, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
     }
 
-       post {
-           always {
-               junit '**/target/surefire-reports/*.xml'
-               // C'est la nouvelle commande pour afficher le rapport de couverture
-               recordCoverage(tools: [[parser: 'JACOCO', pattern: '**/target/site/jacoco/jacoco.xml']], sourceCodeRetention: 'EVERY_BUILD', sourceDirectories: [[path: '**/src/main/java']])
-               echo 'Pipeline terminé.'
-           }
-       }
+    post {
+        always {
+            junit '**/target/surefire-reports/*.xml'
+            recordCoverage(tools: [[parser: 'JACOCO', pattern: '**/target/site/jacoco/jacoco.xml']])
+            echo 'Pipeline terminé.'
+        }
+    }
 }
