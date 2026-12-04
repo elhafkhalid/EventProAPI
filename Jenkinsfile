@@ -19,7 +19,7 @@ pipeline {
             steps {
                 withSonarQubeEnv('SonarQube') {
                     // On utilise le wrapper Maven pour lancer l'analyse
-                    bat 'mvnw.cmd sonar:sonar'
+                    bat 'mvnw.cmd org.sonarsource.scanner.maven:sonar-maven-plugin:sonar'
                 }
             }
         }
