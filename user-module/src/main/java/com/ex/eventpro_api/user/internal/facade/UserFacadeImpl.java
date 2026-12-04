@@ -52,18 +52,9 @@ public class UserFacadeImpl implements UserFacade {
                 .build();
     }
 
-    @Override
-    public List<ClientDto> getAllClients() {
-        return userRepository.findAll().stream()
-                .filter(user -> user instanceof Client)
-                .map(user -> (Client) user)
-                .map(client -> ClientDto.builder()
-                        .id(client.getId())
-                        .email(client.getEmail())
-                        .build()
-                ).toList();
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(email);
     }
-
 }
 
 

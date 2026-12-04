@@ -32,14 +32,15 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public PaymentResponse processPayment(PaymentRequest request) {
 
+
+        // 2. Valider la réservation (montant, statut, expiration)
+        ReservationDto reservationDto = validationService.getAndValidateReservation(request);
+
         // 1. Vérifier l'idempotence (Si déjà payé, on renvoie le reçu)
         Optional<PaymentResponse> existingResponse = validationService.checkIdempotency(request);
         if (existingResponse.isPresent()) {
             return existingResponse.get();
         }
-
-        // 2. Valider la réservation (montant, statut, expiration)
-        ReservationDto reservationDto = validationService.getAndValidateReservation(request);
 
         // 3. Créer et sauvegarder le paiement
         Payment savedPayment = createAndSavePayment(request, reservationDto);

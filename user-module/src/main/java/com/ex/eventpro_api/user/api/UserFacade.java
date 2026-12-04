@@ -9,6 +9,7 @@ import java.util.List;
 
 public interface UserFacade {
     ClientDto getClientById(Long id);
+    boolean existsByEmail(String email);
     OrganizerDto getOrganizerById(Long id);
-    List<ClientDto> getAllClients();
+
 }

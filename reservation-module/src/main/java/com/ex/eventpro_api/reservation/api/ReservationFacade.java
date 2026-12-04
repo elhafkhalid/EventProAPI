@@ -8,9 +8,6 @@ public interface ReservationFacade {
 
     // Pour que le module Payment puisse vérifier le montant et le statut
     ReservationDto getReservationById(Long reservationId);
-
     // Pour que le module Payment puisse confirmer la réservation après paiement
     void confirmReservation(Long reservationId);
-
-    List<ReservationCount> findClientsWithReservations();
 }

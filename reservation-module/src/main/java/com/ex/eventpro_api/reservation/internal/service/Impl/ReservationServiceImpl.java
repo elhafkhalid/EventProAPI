@@ -5,12 +5,8 @@ import com.ex.eventpro_api.event.api.EventFacade;
 import com.ex.eventpro_api.event.api.dto.EventDto;
 import com.ex.eventpro_api.promotion.api.PromotionFacade;
 import com.ex.eventpro_api.promotion.api.dto.PromotionDto;
-import com.ex.eventpro_api.reservation.api.TopAmountClient;
-import com.ex.eventpro_api.reservation.api.TopTicketsClient;
 import com.ex.eventpro_api.reservation.internal.dto.request.ReservationRequest;
 import com.ex.eventpro_api.reservation.internal.dto.response.ReservationResponse;
-import com.ex.eventpro_api.reservation.internal.dto.response.TopAmountResponse;
-import com.ex.eventpro_api.reservation.internal.dto.response.TopTicketsClientResponse;
 import com.ex.eventpro_api.reservation.internal.entity.Reservation;
 import com.ex.eventpro_api.reservation.internal.entity.ReservationLine;
 import com.ex.eventpro_api.reservation.internal.enums.ReservationStatus;
@@ -47,26 +43,25 @@ public class ReservationServiceImpl implements ReservationService {
     @Transactional
     public ReservationResponse createReservation(ReservationRequest request) {
 
-        // 1. Les validations (Si l'une échoue, on s'arrête ici)
-        ClientDto clientDto = validateClient(request.clientId());
-        EventDto eventDto = validateEvent(request.eventId());
 
-        // 2. La promotion (Validation et récupération)
+        validateClient(request.clientId());
+        validateEvent(request.eventId());
+
+
         PromotionDto promoDto = getValidatedPromotion(request.promotionCode(), request.eventId());
 
-        // 3. Création du panier
+
         Reservation reservation = buildReservation(request, promoDto);
 
-        // 4. Traitement des billets (Verrou, Quota, Prix)
+
         processReservationLines(request, reservation, promoDto);
 
-        // 5. Calcul du total
+
         calculateAndApplyTotal(request.promotionCode(), reservation);
 
-        // 6. Incrémentation de la promo (Seulement si tout est OK)
+
         incrementPromotionUsageIfPresent(request.promotionCode());
 
-        // 7. Sauvegarde et retour
         return saveAndMapResponse(reservation);
     }
 
@@ -82,47 +77,27 @@ public class ReservationServiceImpl implements ReservationService {
                 .toList();
     }
 
-    public TopAmountResponse findTopAmountClient() {
+    @Override
+    public List<ReservationResponse> findReservationByEmailAndCateg(
+            String email,
+            int qteMin,
+            String categName,
+            Long eventId) {
 
-        TopAmountClient result = reservationRepository.findTopAmountClient();
-        if (result == null) throw new ResourceNotFoundException("Aucune réservation trouvée dans la base de données.");
-
-
-        ClientDto client = userFacade.getClientById(result.getClientId());
-        return TopAmountResponse.builder()
-                .id(client.id())
-                .totalAmount(result.getTotalAmount())
-                .build();
-    }
-
-    public TopTicketsClientResponse findTopTicketClient() {
-
-        TopTicketsClient topTickets = reservationRepository.findTopTickets();
-        ClientDto client = userFacade.getClientById(topTickets.getClientId());
-
-        if (topTickets == null) {
-            throw new ResourceNotFoundException("Aucun billet vendu pour le moment.");
-        }
-
-        return TopTicketsClientResponse.builder()
-                .id(client.id())
-                .totalTicket(topTickets.getTotalTickets())
-                .build();
-    }
-
-    /// mise en situation 1
-    public List<ReservationResponse> findReservationByEmailAndCateg(String email, String nomCateg, int qteMin, Long eventId) {
-
+        if (!userFacade.existsByEmail(email)) throw new ResourceNotFoundException("user itrv");
         eventFacade.getEventById(eventId);
 
-        List<Reservation> reservations = reservationRepository
-                .findReservationByEmailAndCateg(email, nomCateg, qteMin, eventId);
+        List<Reservation> reservations = reservationRepository.findReservationByEmailAndCateg(
+                email,
+                qteMin,
+                categName,
+                eventId
+        );
 
-        if (reservations.isEmpty()) throw new ResourceNotFoundException("aucune rservation confirme trouve");
+        if (reservations.isEmpty()) throw new ResourceNotFoundException("reser intrv");
 
         return reservations.stream()
-                .map(reservationMapper::toResponse)
-                .toList();
+                .map(reservationMapper::toResponse).toList();
     }
 
     // ==========================================

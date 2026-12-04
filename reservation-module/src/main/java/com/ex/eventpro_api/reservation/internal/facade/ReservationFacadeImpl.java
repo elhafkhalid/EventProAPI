@@ -45,10 +45,4 @@ public class ReservationFacadeImpl implements ReservationFacade {
         ticketService.generateTickets(reservation);
     }
 
-    @Override
-    public List<ReservationCount> findClientsWithReservations() {
-        return reservationRepository.findClientsWithReservations();
-    }
-
-
 }
