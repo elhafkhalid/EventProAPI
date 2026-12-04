@@ -15,13 +15,12 @@ pipeline {
         }
     }
 
-    post {
-        always {
-            // C'est ici qu'on demande à Jenkins de récupérer les rapports JaCoCo
-            junit '**/target/surefire-reports/*.xml'
-            jacoco execPattern: '**/target/jacoco.exec', classPattern: '**/target/classes', sourcePattern: '**/src/main/java'
-
-            echo 'Pipeline terminé.'
-        }
-    }
+       post {
+           always {
+               junit '**/target/surefire-reports/*.xml'
+               // C'est la nouvelle commande pour afficher le rapport de couverture
+               recordCoverage(tools: [[parser: 'JACOCO', pattern: '**/target/site/jacoco/jacoco.xml']])
+               echo 'Pipeline terminé.'
+           }
+       }
 }
