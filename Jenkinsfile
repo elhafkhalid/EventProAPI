@@ -1,12 +1,7 @@
 pipeline {
     agent any
 
-    tools {
-        // Vérifie que ces noms correspondent EXACTEMENT à ta config Jenkins
-        maven 'Maven'
-        jdk 'JDK17'
-    }
-
+   
     stages {
         stage('Checkout') {
             steps {
