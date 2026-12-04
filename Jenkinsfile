@@ -1,7 +1,6 @@
 pipeline {
     agent any
 
-   
     stages {
         stage('Checkout') {
             steps {
@@ -11,7 +10,6 @@ pipeline {
 
         stage('Build & Test') {
             steps {
-                // Utilisation de 'bat' pour Windows et 'mvnw.cmd'
                 bat 'mvnw.cmd clean test'
             }
         }
@@ -19,6 +17,10 @@ pipeline {
 
     post {
         always {
+            // C'est ici qu'on demande à Jenkins de récupérer les rapports JaCoCo
+            junit '**/target/surefire-reports/*.xml'
+            jacoco execPattern: '**/target/jacoco.exec', classPattern: '**/target/classes', sourcePattern: '**/src/main/java'
+
             echo 'Pipeline terminé.'
         }
     }
