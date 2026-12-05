@@ -21,23 +21,13 @@ pipeline {
                 }
             }
         }
-
-        stage('Quality Gate') {
-            steps {
-                // On attend 5 minutes max
-                timeout(time: 5, unit: 'MINUTES') {
-                    // abortPipeline: false => Si SonarQube met trop de temps, on ne bloque pas Jenkins
-                    waitForQualityGate abortPipeline: false
-                }
-            }
-        }
     }
 
     post {
         always {
             junit '**/target/surefire-reports/*.xml'
             recordCoverage(tools: [[parser: 'JACOCO', pattern: '**/target/site/jacoco/jacoco.xml']])
-            echo 'Pipeline terminé.'
+            echo 'Pipeline terminé. Allez voir SonarQube pour le Quality Gate !'
         }
     }
 }
