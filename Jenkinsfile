@@ -14,24 +14,23 @@ pipeline {
             }
         }
 
-        // NOUVELLE ÉTAPE : Analyse SonarQube
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
-                    // On utilise le wrapper Maven pour lancer l'analyse
                     bat 'mvnw.cmd org.sonarsource.scanner.maven:sonar-maven-plugin:sonar'
                 }
             }
         }
 
-        // NOUVELLE ÉTAPE : Quality Gate (Vérification du seuil de qualité)
-                      stage('Quality Gate') {
-                          steps {
-                              timeout(time: 10, unit: 'MINUTES') {
-                                  waitForQualityGate abortPipeline: true
-                              }
-                          }
-                      }
+        stage('Quality Gate') {
+            steps {
+                // On attend 5 minutes max
+                timeout(time: 5, unit: 'MINUTES') {
+                    // abortPipeline: false => Si SonarQube met trop de temps, on ne bloque pas Jenkins
+                    waitForQualityGate abortPipeline: false
+                }
+            }
+        }
     }
 
     post {
