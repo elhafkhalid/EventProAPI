@@ -1,5 +1,4 @@
 pipeline {
-
     agent any
 
     stages {
@@ -11,14 +10,14 @@ pipeline {
 
         stage('Build & Test') {
             steps {
-                bat 'mvnw.cmd clean test'
+                sh './mvnw clean test'
             }
         }
 
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
-                    bat 'mvnw.cmd org.sonarsource.scanner.maven:sonar-maven-plugin:sonar'
+                    sh './mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar'
                 }
             }
         }
