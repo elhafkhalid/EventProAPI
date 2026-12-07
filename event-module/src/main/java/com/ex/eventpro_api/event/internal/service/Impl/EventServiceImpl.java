@@ -34,7 +34,7 @@ public class EventServiceImpl implements EventService {
     @Transactional
     public EventResponse createEvent(EventCreateRequest request) {
         // 1. Valider l'organisateur (Inter-module)
-        OrganizerDto organizer = userFacade.getOrganizerById(request.organizerId());
+        userFacade.getOrganizerById(request.organizerId());
 
         // 2. Construire l'événement (Mapper)
         Event event = eventMapper.toEntity(request);

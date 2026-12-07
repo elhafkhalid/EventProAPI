@@ -16,6 +16,8 @@ spring:
       ddl-auto: create
     show-sql: true
     properties:
+      server:
+        port=8081:
       hibernate:
         format_sql: true
 
