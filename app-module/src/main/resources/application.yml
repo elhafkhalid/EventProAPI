@@ -15,3 +15,20 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+# 👇 CETTE PARTIE DOIT ÊTRE TOUT À GAUCHE (à la racine du fichier) 👇
+eventpro:
+  security:
+    users:
+      - username: admin
+        password: Admin@123
+        roles: ADMIN
+      - username: organisateur
+        password: Orga@123
+        roles: ORGANISATEUR
+      - username: agent
+        password: Agent@123
+        roles: AGENT_CONTROLE
+      - username: client
+        password: Client@123
+        roles: CLIENT

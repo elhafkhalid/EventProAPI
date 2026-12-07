@@ -1,5 +1,7 @@
 package com.ex.eventpro_api.config;
 
+import com.ex.eventpro_api.security.RestAccessDeniedHandler;
+import com.ex.eventpro_api.security.RestAuthenticationEntryPoint;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,6 +16,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
+import java.util.List;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -24,36 +28,24 @@ public class SecurityConfig {
     }
 
     @Bean
-    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-        UserDetails admin = User.builder()
-                .username("admin")
-                .password(passwordEncoder.encode("Admin@123"))
-                .roles("ADMIN")
-                .build();
+    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder, SecurityUsersProperties properties) {
+        List<UserDetails> users = properties.getUsers().stream()
+                .map(userConfig -> User.builder()
+                        .username(userConfig.getUsername())
+                        .password(passwordEncoder.encode(userConfig.getPassword()))
+                        .roles(userConfig.getRoles())
+                        .build())
+                .toList(); // Convertit le flux en liste
 
-        UserDetails organisateur = User.builder()
-                .username("organisateur")
-                .password(passwordEncoder.encode("Orga@123"))
-                .roles("ORGANISATEUR")
-                .build();
-
-        UserDetails agent = User.builder()
-                .username("agent")
-                .password(passwordEncoder.encode("Agent@123"))
-                .roles("AGENT_CONTROLE")
-                .build();
-
-        UserDetails client = User.builder()
-                .username("client")
-                .password(passwordEncoder.encode("Client@123"))
-                .roles("CLIENT")
-                .build();
-
-        return new InMemoryUserDetailsManager(admin, organisateur, agent, client);
+        return new InMemoryUserDetailsManager(users);
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            RestAuthenticationEntryPoint restAuthenticationEntryPoint,
+            RestAccessDeniedHandler restAccessDeniedHandler) throws Exception {
+
         http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -61,7 +53,6 @@ public class SecurityConfig {
                 // 👇 LA MATRICE ADAPTÉE À TES ENDPOINTS 👇
                 .authorizeHttpRequests(auth -> auth
                         // 1. Consultation publique (Anonyme)
-                        // Note: adapte "/api/events/**" si tes endpoints sont différents
                         .requestMatchers(HttpMethod.GET, "/api/events/**").permitAll()
 
                         // 2. Gestion des événements (ORGANISATEUR ou ADMIN)
@@ -85,6 +76,14 @@ public class SecurityConfig {
                         // 7. Tout le reste (ex: /api/auth/me)
                         .anyRequest().authenticated()
                 )
+
+                // 👇 GESTION DES ERREURS PERSONNALISÉES (401 et 403 en JSON) 👇
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(restAuthenticationEntryPoint)
+                        .accessDeniedHandler(restAccessDeniedHandler)
+                )
+
+                // Activation de HTTP Basic
                 .httpBasic(basic -> basic.realmName("EventPro"));
 
         return http.build();
