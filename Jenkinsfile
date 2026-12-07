@@ -10,8 +10,6 @@ pipeline {
             }
         }
 
-
-
         stage('Build & Test') {
             steps {
                 sh 'chmod +x mvnw'
