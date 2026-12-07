@@ -6,8 +6,11 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
+                //test
             }
         }
+
+
 
         stage('Build & Test') {
             steps {
